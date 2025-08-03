@@ -9,6 +9,7 @@
 pub mod constants;
 pub mod conversation;
 pub mod local_model;
+pub mod model_download;
 pub mod models;
 pub mod search;
 pub mod storage;

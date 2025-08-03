@@ -1092,18 +1092,22 @@ dependencies = [
  "chrono",
  "clap",
  "fastembed",
+ "futures",
  "notify",
  "ollama-rs",
  "ort",
+ "reqwest",
  "rmcp",
  "schemars",
  "serde",
  "serde_json",
+ "sha2",
  "tempfile",
  "thiserror 1.0.69",
  "tokenizers 0.20.4",
  "tokio",
  "tokio-test",
+ "tokio-util",
  "tracing",
  "tracing-appender",
  "tracing-subscriber",
@@ -2062,8 +2066,10 @@ checksum = "1fa7e49bd669d32d7bc2a15ec540a527e7764aec722a45467814005725bcd721"
 dependencies = [
  "ndarray",
  "ort-sys",
+ "sha2",
  "smallvec 2.0.0-alpha.10",
  "tracing",
+ "ureq 3.0.12",
 ]
 
 [[package]]
@@ -3558,12 +3564,14 @@ dependencies = [
  "log",
  "native-tls",
  "percent-encoding",
+ "rustls",
  "rustls-pemfile",
  "rustls-pki-types",
  "socks",
  "ureq-proto",
  "utf-8",
  "webpki-root-certs 0.26.11",
+ "webpki-roots 0.26.11",
 ]
 
 [[package]]

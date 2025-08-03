@@ -58,10 +58,23 @@ fastembed = { workspace = true }
 rmcp = { workspace = true }
 
 # ONNX Runtime for local model inference
-ort = "2.0.0-rc.10"
+ort = { version = "2.0.0-rc.10", features = ["fetch-models"] }
 
 # Tokenization
 tokenizers = "0.20"
+
+# HTTP client for model downloads
+reqwest = { version = "0.12", features = ["json", "stream"] }
+
+# Stream utilities for file writing
+tokio-util = { version = "0.7", features = ["io"] }
+futures = "0.3"
+
+# SHA-256 for file integrity verification
+sha2 = "0.10"
+
+# Temporary file handling
+tempfile = "3.8"
 
 # Local LLM integration
 ollama-rs = "0.3"
