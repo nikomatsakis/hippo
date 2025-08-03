@@ -57,6 +57,12 @@ fastembed = { workspace = true }
 # MCP SDK
 rmcp = { workspace = true }
 
+# ONNX Runtime for local model inference
+ort = "2.0.0-rc.10"
+
+# Tokenization
+tokenizers = "0.20"
+
 # Local LLM integration
 ollama-rs = "0.3"
 
