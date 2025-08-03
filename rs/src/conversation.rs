@@ -133,6 +133,12 @@ impl ConversationTracker {
         Ok(())
     }
     
+    /// Process a user message and update conversation context (main hook)
+    pub async fn process_user_message(&mut self, user_message: &str) -> Result<()> {
+        tracing::debug!("Processing user message: {}", user_message);
+        self.update_context(user_message).await
+    }
+    
     /// Update conversation context with a new user message
     pub async fn update_context(&mut self, user_message: &str) -> Result<()> {
         // Add message to history
