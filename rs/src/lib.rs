@@ -7,6 +7,7 @@
 //! and a standalone MCP server for direct usage.
 
 pub mod constants;
+pub mod conversation;
 pub mod models;
 pub mod search;
 pub mod storage;

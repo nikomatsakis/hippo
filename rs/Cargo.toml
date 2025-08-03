@@ -57,6 +57,9 @@ fastembed = { workspace = true }
 # MCP SDK
 rmcp = { workspace = true }
 
+# Local LLM integration
+ollama-rs = "0.3"
+
 [dev-dependencies]
 # Testing
 tokio-test = { workspace = true }

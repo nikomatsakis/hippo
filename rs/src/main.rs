@@ -20,6 +20,7 @@ use tokio::sync::Mutex;
 use tracing_subscriber::{self, layer::SubscriberExt, util::SubscriberInitExt, EnvFilter};
 
 use hippo::{
+    conversation::ConversationTracker,
     models::{
         Insight, ModifyInsightParams, RecordInsightParams, ReinforceInsightParams,
         ReinforcementType, SearchInsightsParams,
@@ -45,6 +46,7 @@ struct Args {
 pub struct HippoServer {
     storage: Arc<Mutex<FileStorage>>,
     search_engine: Arc<SearchEngine>,
+    conversation_tracker: Arc<Mutex<ConversationTracker>>,
     tool_router: ToolRouter<Self>,
 }
 
@@ -54,12 +56,42 @@ impl HippoServer {
     pub async fn new(memory_dir: PathBuf) -> Result<Self> {
         let storage = FileStorage::new(&memory_dir).await?;
         let search_engine = SearchEngine::new();
+        
+        // Create conversation storage directory
+        let conversation_dir = memory_dir.join("conversations");
+        tracing::info!("Initializing conversation tracker...");
+        let conversation_tracker = ConversationTracker::new(conversation_dir).await
+            .map_err(|e| {
+                tracing::error!("Failed to initialize conversation tracker: {}", e);
+                e
+            })?;
+        tracing::info!("Conversation tracker initialized successfully");
 
         Ok(Self {
             storage: Arc::new(Mutex::new(storage)),
             search_engine: Arc::new(search_engine),
+            conversation_tracker: Arc::new(Mutex::new(conversation_tracker)),
             tool_router: Self::tool_router(),
         })
+    }
+
+    /// Get current conversation context summary for testing and debugging
+    #[tool(description = "Get current conversation context summary")]
+    async fn hippo_summarize_context(
+        &self,
+    ) -> Result<CallToolResult, McpError> {
+        let tracker = self.conversation_tracker.lock().await;
+        
+        let summary = serde_json::json!({
+            "conversation_id": tracker.get_conversation_id(),
+            "current_summary": tracker.get_current_summary(),
+            "message_history": tracker.get_message_history(),
+            "message_count": tracker.get_message_history().len()
+        });
+
+        Ok(CallToolResult::success(vec![Content::text(
+            serde_json::to_string_pretty(&summary).unwrap(),
+        )]))
     }
 
     /// Record a new insight during consolidation moments
