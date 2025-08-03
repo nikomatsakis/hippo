@@ -190,6 +190,39 @@ mod tests {
     }
     
     #[tokio::test]
+    #[ignore] // Ignore by default since it requires network access
+    async fn test_real_model_download() {
+        let temp_dir = TempDir::new().unwrap();
+        let output_path = temp_dir.path().join("tokenizer.json");
+        
+        // Try downloading just the tokenizer file from Qwen2.5-0.5B (smaller than full model)
+        let result = download_model_file(
+            "onnx-community/Qwen2.5-0.5B-Instruct-ONNX", 
+            "tokenizer.json", 
+            &output_path
+        ).await;
+        
+        match result {
+            Ok(()) => {
+                println!("Successfully downloaded tokenizer.json");
+                assert!(output_path.exists());
+                
+                // Verify it's a valid JSON file
+                let content = std::fs::read_to_string(&output_path).unwrap();
+                let _: serde_json::Value = serde_json::from_str(&content)
+                    .expect("Downloaded file should be valid JSON");
+                
+                println!("File size: {} bytes", output_path.metadata().unwrap().len());
+            }
+            Err(e) => {
+                println!("Download failed (expected in CI): {}", e);
+                // In CI or without network, this is expected to fail
+                assert!(e.to_string().contains("download") || e.to_string().contains("network"));
+            }
+        }
+    }
+    
+    #[tokio::test]
     async fn test_download_nonexistent_file() {
         let temp_dir = TempDir::new().unwrap();
         let output_path = temp_dir.path().join("nonexistent.txt");

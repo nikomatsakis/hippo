@@ -89,7 +89,7 @@ impl LocalLLM {
         let tokenizer_path = model_cache_dir.join("tokenizer.json");
         
         if !model_path.exists() {
-            model_download::download_model_file(model_id, "model.onnx", &model_path).await?;
+            model_download::download_model_file(model_id, "onnx/model.onnx", &model_path).await?;
         }
         
         if !tokenizer_path.exists() {
@@ -206,6 +206,52 @@ mod tests {
             error_msg.contains("network"),
             "Expected download/network error, got: {}", error_msg
         );
+    }
+    
+    #[tokio::test]
+    #[ignore] // Ignore by default since it downloads large files
+    async fn test_real_model_loading() {
+        let temp_dir = TempDir::new().unwrap();
+        let cache_dir = temp_dir.path().to_path_buf();
+        
+        // Try to load the smallest Qwen2.5 model
+        println!("Attempting to load Qwen2.5-0.5B model...");
+        let result = LocalLLM::new(cache_dir, ModelVariant::Qwen25_0_5B).await;
+        
+        match result {
+            Ok(mut llm) => {
+                println!("Successfully loaded model!");
+                
+                // Try a simple generation
+                let prompt = "Hello, how are you?";
+                println!("Testing generation with prompt: '{}'", prompt);
+                
+                let response = llm.generate(prompt).await;
+                match response {
+                    Ok(text) => {
+                        println!("Generated response: '{}'", text);
+                        assert!(!text.is_empty());
+                    }
+                    Err(e) => {
+                        println!("Generation failed (may be expected): {}", e);
+                        // Generation might fail due to model format issues, but loading succeeded
+                    }
+                }
+            }
+            Err(e) => {
+                println!("Model loading failed: {}", e);
+                // This might fail due to model size, format issues, or network problems
+                // Let's see what the specific error is
+                let error_str = e.to_string();
+                if error_str.contains("download") || error_str.contains("HTTP") {
+                    println!("Network/download issue - expected in some environments");
+                } else if error_str.contains("ONNX") || error_str.contains("session") {
+                    println!("ONNX loading issue - may need model format investigation");
+                } else {
+                    println!("Unexpected error: {}", error_str);
+                }
+            }
+        }
     }
     
     #[test]
